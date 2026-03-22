@@ -1,0 +1,89 @@
+app:
+  name: "report_platform"
+  env: "prod"
+  timezone: "Europe/Moscow"
+  debug: false
+
+paths:
+  reports_dir: "./reports"
+  state_dir: "./state"
+  runtime_dir: "./runtime"
+  artifacts_dir: "./runtime/artifacts"
+  temp_dir: "./runtime/tmp"
+  logs_dir: "./logs"
+  reports_list_file: "./state/reports_list.yaml"
+
+database:
+  default_source: "red_db"
+  sources:
+    red_db:
+      host: "${RED_DB_HOST}"
+      port: 3050
+      database: "${RED_DB_DATABASE}"
+      user: "${RED_DB_USER}"
+      password: "${RED_DB_PASSWORD}"
+      charset: "UTF8"
+      role: null
+      read_only: true
+      connect_timeout_seconds: 15
+      statement_timeout_seconds: 300
+
+telegram:
+  bot_token: "${TELEGRAM_BOT_TOKEN}"
+  api_base_url: "https://api.telegram.org"
+  default_chat_ids: []
+  admin_chat_ids: []
+  parse_mode: "HTML"
+  disable_notification: false
+  connect_timeout_seconds: 10
+  read_timeout_seconds: 120
+  retry:
+    attempts: 4
+    wait_seconds: 2
+    max_wait_seconds: 20
+
+matrix:
+  homeserver: "${MATRIX__AUTH__HOMESERVER}"
+  user_id: "${MATRIX__AUTH__USER_ID}"
+  access_token: "${MATRIX__AUTH__ACCESS_TOKEN}"
+  media_base: "${MATRIX__AUTH__MEDIA_BASE}"
+  connect_timeout_seconds: 10
+  read_timeout_seconds: 120
+  retry:
+    attempts: 4
+    wait_seconds: 2
+    max_wait_seconds: 20
+
+sql_guard:
+  enabled: true
+  allow_with: true
+  deny_keywords:
+    - "insert"
+    - "update"
+    - "delete"
+    - "merge"
+    - "alter"
+    - "drop"
+    - "truncate"
+    - "execute"
+    - "execute statement"
+    - "create"
+    - "grant"
+    - "revoke"
+
+execution:
+  default_output_format: "xlsx"
+  default_fail_on_empty: false
+  cleanup_temp_files: true
+  max_dataframe_rows: 10000000
+
+logging:
+  level: "INFO"
+  json: false
+  file_enabled: true
+  file_path: "./logs/app.log"
+  rich_tracebacks: true
+
+reports_registry:
+  auto_discover_from_reports_dir: true
+  keep_disabled_reports: true

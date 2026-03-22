@@ -12,9 +12,9 @@ from report_platform.cli.commands.run import register as register_run
 from report_platform.cli.commands.update_reports_list import register as register_update
 from report_platform.cli.commands.validate import register as register_validate
 from report_platform.config.logging import configure_logging
-from report_platform.config.settings import get_settings
+from report_platform.config.settings import AppSettings, get_settings
 
-app = typer.Typer(help="RedDataBase -> artifact -> Matrix reporting pipeline")
+app = typer.Typer(help="RedDataBase -> artifact -> Matrix or Telegram reporting pipeline")
 
 
 @app.callback()
@@ -27,20 +27,17 @@ def callback(
     ),
 ) -> None:
     """Инициализирует настройки и логирование перед выполнением любой команды.
-
     Args:
         ctx: Контекст Typer-приложения.
         config: Путь к YAML-файлу конфигурации.
-
     Returns:
         None.
     """
     if ctx.resilient_parsing:
         return
-    settings = get_settings(config)
+    settings: AppSettings = get_settings(config)
     configure_logging(settings)
     ctx.obj = {"settings": settings}
-
 
 register_get(app)
 register_update(app)

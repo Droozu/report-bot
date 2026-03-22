@@ -10,3 +10,6 @@ requests>=2.31
 firebird-driver>=1.10
 pytest>=9.0
 mautrix>=0.21
+ruff>=0.11.0
+yapf>=0.43.0
+openpyxl>=2.0

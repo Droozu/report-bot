@@ -106,6 +106,7 @@ class RenderSpec(StrictModel):
     Returns:
         Экземпляр спецификации рендеринга.
     """
+    isDefault: bool = False
     local_file: Path | None = Path("render.py")
     callable: str = "render"
     package_fallback: str

@@ -1,0 +1,10 @@
+{
+  "include": ["src"],
+  "pythonPath": ".environment/Scripts/python.exe",
+  "venvPath": ".",
+  "venv": ".environment",
+  "extraPaths": ["src"],
+  "reportMissingImports": true,
+  "reportMissingModuleSource": "none",
+  "useLibraryCodeForTypes": true
+}

@@ -45,6 +45,14 @@ def print_registry(registry: ReportsRegistry, reports_dir: Path) -> None:
         )
     console.print(table)
 
+def count_deliverys(result: RunResult, delivery_name: str) -> int:
+    count = 0
+    for item in result.deliveries:
+        if item.__class__.__name__ == delivery_name:
+            count += 1
+    return count
+
+
 
 def print_run_result(result: RunResult) -> None:
     """Печатает итог выполнения отчета в удобном для оператора виде.
@@ -55,13 +63,18 @@ def print_run_result(result: RunResult) -> None:
     Returns:
         None.
     """
+    matrix_delivery_count = count_deliverys(result, "MatrixDeliveryReceipt")
+    telegram_delivery_count = count_deliverys(result, "TelegramDeliveryReceipt")
     if result.success:
         console.print(f"[green]Отчет выполнен успешно:[/green] {result.report_id}")
         console.print(f"Строк: {result.row_count}")
         if result.artifact is not None:
             console.print(f"Артефакт: {result.artifact.path}")
         if result.deliveries:
-            console.print(f"Доставки в Telegram: {len(result.deliveries)}")
+            if telegram_delivery_count > 0:
+                console.print(f"Доставки в Telegram: {telegram_delivery_count}")
+            if matrix_delivery_count > 0:
+                console.print(f"Доставки в Matrix: {matrix_delivery_count}")
     else:
         console.print(f"[red]Отчет завершился с ошибкой:[/red] {result.report_id}")
         if result.error:

@@ -6,7 +6,7 @@
 - Read-only SQL guard (`SELECT` / `WITH`)
 - Operator-friendly CLI
 - CSV and XLSX outputs
-- Telegram Bot API delivery with retry
+- Matrix or Telegram Bot API delivery with retry
 - Strict validation using Pydantic v2
 - Extensible service / infra split
 
@@ -46,13 +46,13 @@ report_platform run sales_daily --param start_date=2026-03-01 --param end_date=2
 
 Automate Routine Tasks: Eliminate the need for manual database querying, data processing, and file distribution, saving significant time and reducing human error.
 Ensure Data Consistency: Generate standardized, reliable data extracts by applying consistent processing and transformation rules to every query result.
-Streamline Reporting: Create a reliable pipeline for generating and delivering regular reports (daily, weekly, etc.) to stakeholders via a convenient communication channel (Telegram).
-Improve Accessibility: Make critical data easily accessible to team members directly in a familiar messaging app (Telegram), eliminating the need to access database interfaces or shared folders.
+Streamline Reporting: Create a reliable pipeline for generating and delivering regular reports (daily, weekly, etc.) to stakeholders via a convenient communication channel (Matrix or Telegram).
+Improve Accessibility: Make critical data easily accessible to team members directly in a familiar messaging app (Matrix or Telegram), eliminating the need to access database interfaces or shared folders.
 Build a Modular Foundation: Develop a well-structured, maintainable codebase that allows for easy future modifications, such as adding new data sources, output formats, or notification channels.
 Ensure Reliability & Error Handling: Implement robust logging, exception handling, and notification mechanisms to ensure the process runs smoothly and alerts administrators of any failures.
-Simplify User Interaction: Provide a clear and simple interface for triggering the process (e.g., via a Telegram bot command, scheduled task, or one-click script), requiring minimal technical knowledge from the end-user.
+Simplify User Interaction: Provide a clear and simple interface for triggering the process (e.g., via a Matrix or Telegram bot command, scheduled task, or one-click script), requiring minimal technical knowledge from the end-user.
 
-- Build a stable reporting pipeline: Red DB / Firebird -> artifact (`xlsx`/`csv`) -> Telegram.
+- Build a stable reporting pipeline: Red DB / Firebird -> artifact (`xlsx`/`csv`) -> Matrix or Telegram.
 - Keep report definitions declarative: per-report folder with `report.yaml` and `query.sql` and `render.py` .
 - Enforce safety: only read-only SQL for report execution (`SELECT`/`WITH` when guards enabled).
 - Keep extension points simple: local report renderer
@@ -72,7 +72,7 @@ That keeps reports portable, reviewable, and easy to add without touching core c
 Split into:
 models — Pydantic schemas
 services — orchestration logic
-infra — Firebird, Telegram, file writers, filesystem access
+infra — Firebird, Matrix or Telegram, file writers, filesystem access
 cli — Typer commands
 This keeps the pipeline stable as the project grows.
 3. Make report execution deterministic.
@@ -97,7 +97,7 @@ Your required commands are good. I would preserve them exactly.
 
 ## Repository structure tree
 
-report_platform-v2/
+report_platform/
 ├── pyproject.toml
 ├── README.md
 ├── .env.example
@@ -174,7 +174,8 @@ report_platform-v2/
 │       │   ├── registry.py
 │       │   ├── execution.py
 │       │   ├── artifact.py
-│       │   └── telegram.py
+│       │   ├── telegram.py
+│       │   └── matrix.py
 │       │
 │       ├── services/
 │       │   ├── __init__.py
@@ -185,7 +186,8 @@ report_platform-v2/
 │       │   ├── query_executor.py
 │       │   ├── renderer_resolver.py
 │       │   ├── artifact_builder.py
-│       │   ├── telegram_delivery.py
+│       │   ├── matrix_delivery.py
+│       │   ├── Telegram_delivery.py
 │       │   └── report_runner.py
 │       │
 │       ├── infra/
@@ -199,9 +201,13 @@ report_platform-v2/
 │       │   │   ├── csv_writer.py
 │       │   │   └── xlsx_writer.py
 │       │   │
+│       │   ├── matrix/
+│       │   │   ├── __init__.py
+│       │   │   └── matrix.py
+│       │   │
 │       │   ├── telegram/
 │       │   │   ├── __init__.py
-│       │   │   └── bot_client.py
+│       │   │   └── telegram.py
 │       │   │
 │       │   ├── reports/
 │       │   │   ├── __init__.py
@@ -241,7 +247,7 @@ report_platform-v2/
     │   ├── test_renderer_resolver.py
     │   ├── test_csv_writer.py
     │   ├── test_xlsx_writer.py
-    │   └── test_telegram_delivery.py
+    │   └── test_Matrix_delivery.py
     │
     └── integration/
         ├── test_validate_command.py
@@ -272,6 +278,7 @@ All side effects live here:
 DB access
 filesystem
 xlsx/csv writing
+Matrix HTTP
 Telegram HTTP
 
 This makes testing much easier.
@@ -290,6 +297,7 @@ filesystem-based report definitions
 explicit placeholder ordering
 local renderer only for dataframe transformation
 artifact generation centralized in core code
+Matrix delivery centralized in core code
 Telegram delivery centralized in core code
 registry file separate from report definitions
 validate-before-run workflow
@@ -299,6 +307,7 @@ new data sources
 new artifact formats
 new delivery channels
 scheduler integration later
+Matrix bot interaction later
 Telegram bot interaction later
 without rewriting the whole system.
 
@@ -322,27 +331,26 @@ paths:
   reports_list_file: "./state/reports_list.yaml"
 
 database:
-  default_source: "red_db"
+  default_source: "DEFAULT_DB"
   sources:
-    red_db:
-      host: "${RED_DB_HOST}"
+`    DEFAULT_DB:
+      host: "${DEFAULT_DBDB_HOST}"
       port: 3050
-      database: "${RED_DB_DATABASE}"
-      user: "${RED_DB_USER}"
-      password: "${RED_DB_PASSWORD}"
+      database: "${DEFAULT_DB_DATABASE}"
+      user: "${DEFAULT_DB_USER}"
+      password: "${DEFAULT_DB_PASSWORD}"`
       charset: "UTF8"
       role: null
       read_only: true
       connect_timeout_seconds: 15
       statement_timeout_seconds: 300
 
+delivery:
 telegram:
   bot_token: "${TELEGRAM_BOT_TOKEN}"
   api_base_url: "https://api.telegram.org"
-  default_chat_ids:
-    - -1001234567890
-  admin_chat_ids:
-    - -1001111111111
+  default_chat_ids: []
+  admin_chat_ids: []
   parse_mode: "HTML"
   disable_notification: false
   connect_timeout_seconds: 10
@@ -351,6 +359,21 @@ telegram:
     attempts: 4
     wait_seconds: 2
     max_wait_seconds: 20
+
+  Matrix:
+    HOMESERVER:"https://matrix.example.ru"
+    MXID: "@bot:matrix.example.ru"
+    PASSWORD: os.environ.get("MATRIX_BOT_PASSWORD")
+    TOKEN: os.environ.get("MATRIX_ACCESS_TOKEN")  # ...или access token
+    DEFAULT_ROOM_ID: "!name:matrix.example.ru"
+    parse_mode: "HTML"
+    disable_notification: false
+    connect_timeout_seconds: 10
+    read_timeout_seconds: 120
+    retry:
+      attempts: 4
+      wait_seconds: 2
+      max_wait_seconds: 20
 
 sql_guard:
   enabled: true
@@ -397,14 +420,14 @@ enabled: true
 
 description: >
   Extracts daily sales from Red DB, applies local rendering,
-  generates an XLSX artifact, and sends it to Telegram.
+  generates an XLSX artifact, and sends it to Telegram or Matrix.
 
 tags:
   - "sales"
   - "daily"
   - "finance"
 
-source: "red_db"
+source: "DEFAULT_DB"
 
 parameters:
   - name: "start_date"
@@ -461,7 +484,7 @@ query:
 render:
   local_file: "render.py"
   callable: "render"
-  package_fallback: "report_platform.infra.renderers.table_renderer:render_dataframe"
+  package_fallback: "infra.renderers.table_renderer:render_dataframe"
   options:
     sort_by:
       - "sale_date"
@@ -489,15 +512,13 @@ output:
     auto_width: true
 
 delivery:
-  telegram:
+  Matrix:
     enabled: true
     chat_ids:
-      - -1001234567890
-      - -1009876543210
+      - "!AbWpgAqsndiYcqUrFM:messenger.red-soft.ru"
+      - "!kpfoWWmRANpYZxUCoa:messenger.red-soft.ru"
     caption_template: |
       <b>Daily Sales Report</b>
-      Period: {start_date} - {end_date}
-      Rows: {row_count}
     send_as_document: true
     disable_notification: false
 
@@ -523,7 +544,7 @@ api_version: 1
 id: "stock_snapshot"
 name: "Stock Snapshot"
 enabled: true
-source: "red_db"
+source: "DEFAULT_DB"
 
 parameters: []
 
@@ -535,13 +556,13 @@ query:
     allow_with: true
 
 render:
-  package_fallback: "report_platform.infra.renderers.dataframe_passthrough:render"
+  package_fallback: "infra.renderers.dataframe_passthrough:render"
 
 output:
   format: "csv"
   filename_template: "stock_snapshot.csv"
 
 delivery:
-  telegram:
+  Matrix:
     enabled: false
 ```

@@ -117,7 +117,7 @@ YAML каждого отчёта обрабатывает бизнес-логи�
 ## Дерево структуры репозитория
 
 ```
-report_platform-v2/
+report_platform/
 ├── pyproject.toml
 ├── README.md
 ├── .env.example
@@ -481,7 +481,7 @@ query:
 render:
   local_file: "render.py"
   callable: "render"
-  package_fallback: "report_platform.infra.renderers.table_renderer:render_dataframe"
+  package_fallback: "infra.renderers.table_renderer:render_dataframe"
   options:
     sort_by:
       - "sale_date"
@@ -554,7 +554,7 @@ query:
     allow_with: true
 
 render:
-  package_fallback: "report_platform.infra.renderers.dataframe_passthrough:render"
+  package_fallback: "infra.renderers.dataframe_passthrough:render"
 
 output:
   format: "csv"

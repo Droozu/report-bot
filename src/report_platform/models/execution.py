@@ -9,6 +9,7 @@ from pydantic import Field
 from .artifact import ArtifactRef
 from .base import StrictModel
 from .enums import TriggerSource
+from .matrix import MatrixDeliveryReceipt
 from .telegram import TelegramDeliveryReceipt
 
 
@@ -55,6 +56,8 @@ class RunResult(StrictModel):
     success: bool
     row_count: int = Field(default=0, ge=0)
     artifact: ArtifactRef | None = None
-    deliveries: list[TelegramDeliveryReceipt] = Field(default_factory=list)
+    deliveries: list[TelegramDeliveryReceipt | MatrixDeliveryReceipt] = Field(
+        default_factory=list
+    )
     warnings: list[str] = Field(default_factory=list)
     error: str | None = None

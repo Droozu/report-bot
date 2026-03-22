@@ -28,8 +28,8 @@ class ReportRegistryItem(StrictModel):
     report_id: str
     enabled: bool = True
     visible_in_cli: bool = True
-    visible_in_telegram: bool = True
-    visible_in_matrix: bool = True
+    visible_in_telegram: bool = False
+    visible_in_matrix: bool = False
     added_at: datetime | None = None
     updated_at: datetime | None = None
     notes: str | None = None

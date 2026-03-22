@@ -12,14 +12,12 @@ from .base import StrictModel
 class AppMetaSettings(StrictModel):
     """
     Метаданные приложения.
-
     Args:
         name (str): Название приложения.
         env (Literal["local", "dev", "test", "stage", "prod"]): Окружение,
         в котором запущено приложение. По умолчанию "prod".
         timezone (str): Часовой пояс приложения. По умолчанию "Europe/Moscow".
         debug (bool): Флаг включения режима отладки. По умолчанию False.
-
     Returns:
         AppMetaSettings: Экземпляр класса с метаданными приложения.
     """
@@ -322,9 +320,9 @@ class MatrixAuthSettings(StrictModel):
 
     Атрибуты:
         homeserver (str): URL домашнего сервера Matrix.
-            По умолчанию: "https://messenger.red-soft.ru"
+            По умолчанию: "https://matrix.example.ru"
         user_id (str): Идентификатор пользователя в формате MXID (@username:homeserver).
-            По умолчанию: "@droooozu:messenger.red-soft.ru"
+            По умолчанию: "@bot:matrix.example.ru"
         access_token (SecretStr | None): Токен доступа для аутентификации.
             По умолчанию: None
         password (SecretStr | None): Пароль для аутентификации.
@@ -344,52 +342,51 @@ class MatrixAuthSettings(StrictModel):
         ValueError: Если user_id не соответствует формату MXID или не установлены
         access_token и password.
     """
-    homeserver: str = "https://messenger.red-soft.ru"
-    user_id: str = "@droooozu:messenger.red-soft.ru"
+    homeserver: str | None = None
+    user_id: str | None = None
     access_token: SecretStr | None = None
     password: SecretStr | None = None
     device_id: str | None = None
 
-    @field_validator("homeserver")
-    @classmethod
-    def normalize_homeserver(cls, value: str) -> str:
-        """
-        Нормализует URL домашнего сервера.
+    # @field_validator("homeserver")
+    # @classmethod
+    # def normalize_homeserver(cls, value: SecretStr | None) -> SecretStr | None:
+    #     """
+    #     Нормализует URL домашнего сервера.
 
-        Удаляет завершающий слэш из URL домашнего сервера, если он присутствует.
+    #     Удаляет завершающий слэш из URL домашнего сервера, если он присутствует.
 
-        Args:
-            value: URL домашнего сервера.
+    #     Args:
+    #         value: URL домашнего сервера.
 
-        Returns:
-            str: Нормализованный URL домашнего сервера без завершающего слэша.
-        """
-        return value.rstrip("/")
+    #     Returns:
+    #         str: Нормализованный URL домашнего сервера без завершающего слэша.
+    #     """
+    #     return value.rstrip("/")
 
-    @field_validator("user_id")
-    @classmethod
-    def validate_user_id(cls, value: str) -> str:
-        """
-        Проверяет корректность идентификатора пользователя Matrix (MXID).
+    # @field_validator("user_id")
+    # @classmethod
+    # def validate_user_id(cls, value: SecretStr | None) -> SecretStr | None:
+    #     """
+    #     Проверяет корректность идентификатора пользователя Matrix (MXID).
 
-        MXID должен начинаться с символа "@" и содержать двоеточие ":".
+    #     MXID должен начинаться с символа "@" и содержать двоеточие ":".
 
-        Args:
-            value (str): Идентификатор пользователя в формате MXID.
+    #     Args:
+    #         value (str): Идентификатор пользователя в формате MXID.
 
-        Returns:
-            str: Проверенный и валидный идентификатор пользователя.
+    #     Returns:
+    #         str: Проверенный и валидный идентификатор пользователя.
 
-        Raises:
-            ValueError: Если значение не соответствует формату MXID
-            (не начинается с "@" или не содержит ":").
-        """
-
-        if not value.startswith("@") or ":" not in value:
-            raise ValueError(
-                "matrix.auth.user_id должен быть валидным MXID, например @name:messenger.red-soft.ru"
-            )
-        return value
+    #     Raises:
+    #         ValueError: Если значение не соответствует формату MXID
+    #         (не начинается с "@" или не содержит ":").
+    #     """
+    #     if not value.startswith("@") or ":" not in value:
+    #         raise ValueError(
+    #             "matrix.auth.user_id должен быть валидным MXID, например @name:messenger.red-soft.ru"
+    #         )
+    #     return value
 
     @model_validator(mode="after")
     def validate_auth(self) -> "MatrixAuthSettings":
@@ -540,26 +537,49 @@ class MatrixSettings(StrictModel):
         for room_id in value:
             if not room_id.startswith("!"):
                 raise ValueError(
-                    "Each matrix.room_ids item must be a room ID like !abcdef:example.com"
+                    "Каждый matrix.room_ids item должен быть идентификатором комнаты, например !abcdef:example.com"
                 )
         return value
 
-    @model_validator(mode="after")
-    def ensure_targets(self) -> "MatrixSettings":
-        """Проверяет, что если интеграция с Matrix включена (enabled=true),
-        то список room_ids не пустой.
 
+class TelegramSettings(StrictModel):
+    """Настройки интеграции с Telegram для отправки отчетов.
+
+    Args:
+        bot_token (SecretStr | None): Токен бота Telegram. По умолчанию None.
+        api_base_url (str): Базовый URL API Telegram. По умолчанию "https://api.telegram.org".
+        default_chat_ids (list[int]): Список идентификаторов чатов по умолчанию для отправки
+        сообщений.
+        admin_chat_ids (list[int]): Список идентификаторов чатов администраторов.
+        parse_mode (Literal["HTML", "MarkdownV2", "None"]): Режим парсинга сообщений.
+        По умолчанию "HTML".
+        disable_notification (bool): Отключить уведомления при отправке сообщений.
+        По умолчанию False.
+        connect_timeout_seconds (int): Таймаут подключения в секундах. По умолчанию 10.
+        read_timeout_seconds (int): Таймаут чтения в секундах. По умолчанию 120.
+        retry (RetrySettings): Настройки повторных попыток.
+
+    Returns:
+        TelegramSettings: Объект с настройками интеграции с Telegram.
+    """
+    bot_token: SecretStr | None = None
+    api_base_url: str = "https://api.telegram.org"
+    default_chat_ids: list[int] = Field(default_factory=list)
+    admin_chat_ids: list[int] = Field(default_factory=list)
+    parse_mode: Literal["HTML", "MarkdownV2", "None"] = "HTML"
+    disable_notification: bool = False
+    connect_timeout_seconds: int = Field(default=10, ge=1)
+    read_timeout_seconds: int = Field(default=120, ge=1)
+    retry: RetrySettings = Field(default_factory=RetrySettings)
+
+    @field_validator("api_base_url")
+    @classmethod
+    def strip_trailing_slash(cls, value: str) -> str:
+        """Удаляет завершающий слэш из URL API Telegram, если он присутствует.
         Args:
-            self: Экземпляр MatrixSettings.
-
-        Returns:
-            MatrixSettings: Возвращает текущий экземпляр после валидации.
-
-        Raises:
-            ValueError: Если интеграция включена (enabled=true), но room_ids пустой.
-        """
-        if self.enabled and not self.room_ids:
-            raise ValueError(
-                "matrix.room_ids не должен быть пустым, когда matrix.enabled=true"
-            )
-        return self
+            value:
+                URL API Telegram.
+            Returns:
+                str: Нормализованный URL API Telegram без завершающего слэша.
+            """
+        return value.rstrip("/")
