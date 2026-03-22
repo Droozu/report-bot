@@ -1,0 +1,12 @@
+pydantic>=2.7
+pydantic-settings>=2.3
+PyYAML>=6.0
+typer>=0.12
+rich>=13.7
+tenacity>=8.2
+pandas>=2.2
+openpyxl>=3.1
+requests>=2.31
+firebird-driver>=1.10
+pytest>=9.0
+mautrix>=0.21

@@ -1,0 +1,6 @@
+.environment
+.devcontainer
+.dockerignore
+compose.yaml
+Dockerfile
+README.Docker.md
