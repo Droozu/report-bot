@@ -1,0 +1,57 @@
+[build-system]
+requires = ["setuptools>=69", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "Report platform"
+version = "0.2.0"
+description = "Declarative Firebird -> artifact -> Matrix reporting pipeline"
+readme = "README.md"
+requires-python = ">=3.11"
+authors = [
+  { name = "Kozel Nikita aka Droopy" }
+]
+dependencies = [
+  "typer>=0.12",
+  "rich>=13.7",
+  "pydantic>=2.7",
+  "pydantic-settings>=2.2",
+  "PyYAML>=6.0",
+  "pandas>=2.2",
+  "openpyxl>=3.1",
+  "requests>=2.31",
+  "tenacity>=8.2",
+  "firebird-driver>=2.0",
+  "mautrix>=0.21",
+]
+classifiers = [
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.11",
+  "Operating System :: OS Independent",
+]
+
+[project.optional-dependencies]
+dev = [
+  "pytest>=8.0",
+  "pytest-cov>=5.0",
+  "mypy>=1.10",
+  "ruff>=0.5",
+  "yapf>=0.40",
+  "types-PyYAML",
+  "types-requests",
+  "pandas-stubs",
+  "mautrix>=0.21",
+]
+
+[project.scripts]
+report_platform = "report_platform.cli.app:main"
+
+[tool.setuptools]
+package-dir = {"" = "src"}
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]
