@@ -307,6 +307,9 @@ class RetrySettings(StrictModel):
         attempts: количество попыток подключения
         wait_seconds: время ожидания между попытками в секундах
         max_wait_seconds: максимальное время ожидания в секундах
+
+    Returns:
+        RetrySettings: Экземпляр настроек повторных попыток.
     """
     attempts: int = Field(default=4, ge=1, le=10)
     wait_seconds: float = Field(default=2.0, ge=0)

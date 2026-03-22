@@ -1,3 +1,4 @@
+"""Модели запроса и результата выполнения отчета"""
 from __future__ import annotations
 
 from datetime import datetime
@@ -12,6 +13,18 @@ from .telegram import TelegramDeliveryReceipt
 
 
 class RunRequest(StrictModel):
+    """
+        Входные параметры запуска отчета.
+
+    Args:
+        report_id: Идентификатор отчета.
+        parameters: Параметры выполнения отчета.
+        trigger: Источник запуска.
+        dry_run: Выполнять без доставки результата.
+
+    Returns:
+        Экземпляр запроса на выполнение отчета.
+    """
     report_id: str
     parameters: dict[str, Any] = Field(default_factory=dict)
     trigger: TriggerSource = TriggerSource.CLI
@@ -19,6 +32,23 @@ class RunRequest(StrictModel):
 
 
 class RunResult(StrictModel):
+    """
+        Итог выполнения отчета.
+
+    Args:
+        report_id: Идентификатор отчета.
+        started_at: Время начала выполнения.
+        finished_at: Время завершения выполнения.
+        success: Флаг успешности выполнения.
+        row_count: Количество строк в результате.
+        artifact: Ссылка на сформированный артефакт.
+        deliveries: Результаты доставки.
+        warnings: Предупреждения в процессе выполнения.
+        error: Текст ошибки при неуспехе.
+
+    Returns:
+        Экземпляр результата выполнения отчета.
+    """
     report_id: str
     started_at: datetime
     finished_at: datetime
