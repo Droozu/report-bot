@@ -1,3 +1,5 @@
+"""CLI-команда запуска отчета с параметрами и флагом dry-run."""
+
 from __future__ import annotations
 
 from typing import Annotated
@@ -18,6 +20,14 @@ ParamList = Annotated[
 
 
 def _parse_params(items: list[str] | None) -> dict[str, str]:
+    """Преобразует повторяемые аргументы --param в словарь ключ-значение.
+
+    Args:
+        items: Список строк формата key=value или None.
+
+    Returns:
+        Словарь параметров для запуска отчета.
+    """
     result: dict[str, str] = {}
     for item in items or []:
         if "=" not in item:
@@ -30,6 +40,14 @@ def _parse_params(items: list[str] | None) -> dict[str, str]:
 
 
 def register(app: typer.Typer) -> None:
+    """Регистрирует команду запуска отчета в CLI-приложении.
+
+    Args:
+        app: Экземпляр Typer-приложения.
+
+    Returns:
+        None.
+    """
     @app.command("run")
     def run(
         ctx: typer.Context,
@@ -37,7 +55,17 @@ def register(app: typer.Typer) -> None:
         param: ParamList = None,
         dry_run: bool = typer.Option(False, help="Generate artifact but skip Telegram delivery"),
     ) -> None:
-        """Run a report by ID."""
+        """Запускает отчет по его идентификатору.
+
+        Args:
+            ctx: Контекст Typer с объектом настроек.
+            report_id: Идентификатор отчета (имя папки отчета).
+            param: Повторяемые параметры вида key=value.
+            dry_run: Если True, выполняет без доставки результата.
+
+        Returns:
+            None.
+        """
         settings = ctx.obj["settings"]
         request = RunRequest(
             report_id=report_id,
